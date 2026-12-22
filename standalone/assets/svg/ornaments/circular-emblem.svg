@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Circular emblem frame">
+  <circle cx="60" cy="60" r="56.5" stroke="var(--gold, #D6B77A)" stroke-width="1.4"/>
+  <circle cx="60" cy="60" r="50.5" stroke="var(--gold-soft, #C3A36C)" stroke-width="0.8"/>
+  <circle cx="60" cy="60" r="45.5" stroke="var(--gold, #D6B77A)" stroke-width="1" stroke-dasharray="0.5 5.6" stroke-linecap="round" opacity="0.7"/>
+  <path d="M60 1.8V10.5M55.6 5.6H64.4" stroke="var(--gold, #D6B77A)" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M60 112C54 108 50 106 46 104C52 104 57 106 60 109C63 106 68 104 74 104C70 106 66 108 60 112Z" fill="var(--gold, #D6B77A)" opacity="0.8"/>
+  <circle cx="60" cy="33" r="1.4" fill="var(--gold, #D6B77A)"/>
+  <circle cx="60" cy="87" r="1.4" fill="var(--gold, #D6B77A)"/>
+</svg>

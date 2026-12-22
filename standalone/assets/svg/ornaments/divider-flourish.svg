@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 40" fill="none" role="img" aria-label="Flourish divider">
+  <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 20H136" stroke-width="1.1"/>
+    <path d="M184 20H306" stroke-width="1.1"/>
+    <circle cx="14" cy="20" r="1.7" fill="currentColor" stroke="none"/>
+    <circle cx="306" cy="20" r="1.7" fill="currentColor" stroke="none"/>
+    <path d="M138 16.6L141.4 20L138 23.4L134.6 20Z" fill="currentColor" stroke="none"/>
+    <path d="M182 16.6L185.4 20L182 23.4L178.6 20Z" fill="currentColor" stroke="none"/>
+    <path d="M134 20C122 16 112 10 106 2C117 6 127 12 134 20Z" fill="currentColor" fill-opacity="0.4" stroke-width="0.7"/>
+    <path d="M134 20C122 24 112 30 106 38C117 34 127 28 134 20Z" fill="currentColor" fill-opacity="0.4" stroke-width="0.7"/>
+    <path d="M186 20C198 16 208 10 214 2C203 6 193 12 186 20Z" fill="currentColor" fill-opacity="0.4" stroke-width="0.7"/>
+    <path d="M186 20C198 24 208 30 214 38C203 34 193 28 186 20Z" fill="currentColor" fill-opacity="0.4" stroke-width="0.7"/>
+    <path d="M160 8C166 13 166 17 160 20C154 17 154 13 160 8Z" stroke-width="1.1"/>
+    <path d="M160 32C166 27 166 23 160 20C154 23 154 27 160 32Z" stroke-width="1.1"/>
+    <path d="M148 20C153 14 157 14 160 20C157 26 153 26 148 20Z" stroke-width="1.1"/>
+    <path d="M172 20C167 14 163 14 160 20C163 26 167 26 172 20Z" stroke-width="1.1"/>
+    <circle cx="160" cy="20" r="2.3" fill="currentColor" stroke="none"/>
+  </g>
+</svg>

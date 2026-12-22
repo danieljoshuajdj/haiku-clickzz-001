@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sacred Royalty//First Holy Communion of Isabella Grace//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:isabella-grace-first-communion-2026@bennett.family
+DTSTAMP:20260101T000000Z
+DTSTART:20260517T140000Z
+DTEND:20260517T170000Z
+SUMMARY:First Holy Communion of Isabella Grace
+LOCATION:St. Michael the Archangel Church\, 124 Rosewood Avenue\, Savannah\, GA 31401
+DESCRIPTION:You are warmly invited to the First Holy Communion of Isabella Grace.\n\nHoly Mass at 10:00 in the morning.\nA celebratory luncheon follows at noon at The Rosewood Garden Room\, 45 Magnolia Lane\, Savannah.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:First Holy Communion of Isabella Grace — tomorrow morning
+END:VALARM
+END:VEVENT
+END:VCALENDAR

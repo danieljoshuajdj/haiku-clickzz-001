@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 64" fill="none" role="img" aria-label="Cross divider">
+  <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 27H142" stroke-width="1.1"/>
+    <path d="M218 27H342" stroke-width="1.1"/>
+    <path d="M144 27C130 23 120 16 114 7C126 11 137 17 144 27Z" fill="currentColor" fill-opacity="0.4" stroke-width="0.7"/>
+    <path d="M144 27C130 31 120 38 114 47C126 43 137 37 144 27Z" fill="currentColor" fill-opacity="0.4" stroke-width="0.7"/>
+    <path d="M216 27C230 23 240 16 246 7C234 11 223 17 216 27Z" fill="currentColor" fill-opacity="0.4" stroke-width="0.7"/>
+    <path d="M216 27C230 31 240 38 246 47C234 43 223 37 216 27Z" fill="currentColor" fill-opacity="0.4" stroke-width="0.7"/>
+    <path d="M150 23.6L153.4 27L150 30.4L146.6 27Z" fill="currentColor" stroke="none"/>
+    <path d="M210 23.6L213.4 27L210 30.4L206.6 27Z" fill="currentColor" stroke="none"/>
+    <circle cx="18" cy="27" r="1.7" fill="currentColor" stroke="none"/>
+    <circle cx="342" cy="27" r="1.7" fill="currentColor" stroke="none"/>
+    <path d="M180 12V54" stroke-width="1.9"/>
+    <path d="M167 27H193" stroke-width="1.9"/>
+    <circle cx="180" cy="9.6" r="2.3" fill="currentColor" stroke="none"/>
+    <circle cx="180" cy="56.4" r="2.3" fill="currentColor" stroke="none"/>
+    <circle cx="164.6" cy="27" r="2.3" fill="currentColor" stroke="none"/>
+    <circle cx="195.4" cy="27" r="2.3" fill="currentColor" stroke="none"/>
+    <path d="M180 22.6L184.4 27L180 31.4L175.6 27Z" fill="currentColor" stroke="none"/>
+    <g stroke-width="0.9" opacity="0.75">
+      <path d="M169.5 17.5L163.5 11.5"/>
+      <path d="M190.5 17.5L196.5 11.5"/>
+      <path d="M169.5 36.5L163.5 42.5"/>
+      <path d="M190.5 36.5L196.5 42.5"/>
+    </g>
+  </g>
+</svg>

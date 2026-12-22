@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sacred Royalty//First Holy Communion of Hannah R//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:hannah-r-first-communion-2026@sacredroyalty.invitation
+DTSTAMP:20260101T000000Z
+DTSTART:20261227T053000Z
+DTEND:20261227T083000Z
+SUMMARY:First Holy Communion of Hannah R
+LOCATION:St. Luke's Church\, Anna Nagar\, Chennai
+DESCRIPTION:You are warmly invited to the First Holy Communion of Hannah R.\n\nHoly Mass at 11:00 AM at St. Luke's Church\, Anna Nagar\, Chennai.\nA celebration and luncheon follow at 12:30 PM at Mirth Banquet Hall\, 2nd Floor\, 5th Ave\, AD Block\, Anna Nagar\, Chennai - 600040.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:First Holy Communion of Hannah R — tomorrow morning
+END:VALARM
+END:VEVENT
+END:VCALENDAR

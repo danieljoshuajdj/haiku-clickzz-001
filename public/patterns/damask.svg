@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <g id="corner-spray" stroke="#A98B9E" stroke-opacity="0.4" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0 C 22 6 40 18 50 36 C 46 54 30 62 16 58 C 24 48 26 38 22 28 C 16 18 8 10 0 0 Z"/>
+      <path d="M18 18 C 34 22 46 32 54 46"/>
+      <path d="M40 40 C 46 50 42 60 32 62 C 34 56 36 50 40 40 Z"/>
+      <path d="M64 20 C 92 30 104 62 120 78"/>
+      <path d="M20 64 C 30 92 62 104 78 120"/>
+      <path d="M54 54 C 66 66 74 82 78 98" stroke-opacity="0.28"/>
+      <path d="M78 98 C 86 96 92 88 90 80"/>
+      <circle cx="60" cy="22" r="2.4"/>
+      <circle cx="22" cy="60" r="2.4"/>
+      <circle cx="66" cy="52" r="1.2" stroke="none" fill="#A98B9E" fill-opacity="0.4"/>
+    </g>
+    <g id="centre-rosette" stroke="#A98B9E" stroke-opacity="0.4" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M120 64 C 136 84 138 102 120 120 C 102 102 104 84 120 64 Z"/>
+      <path d="M120 120 C 136 136 138 154 120 176 C 102 154 104 136 120 120 Z"/>
+      <path d="M64 120 C 84 104 102 102 120 120 C 102 138 84 136 64 120 Z"/>
+      <path d="M176 120 C 154 104 136 102 120 120 C 136 138 154 136 176 120 Z"/>
+      <path d="M104 104 C 96 98 88 96 80 99"/>
+      <path d="M136 104 C 144 98 152 96 160 99"/>
+      <path d="M104 136 C 96 142 88 144 80 141"/>
+      <path d="M136 136 C 144 142 152 144 160 141"/>
+      <circle cx="120" cy="120" r="40" stroke-opacity="0.2" stroke-dasharray="1 7"/>
+      <circle cx="120" cy="120" r="3.6"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#corner-spray"/>
+    <use href="#corner-spray" transform="rotate(90 120 120)"/>
+    <use href="#corner-spray" transform="rotate(180 120 120)"/>
+    <use href="#corner-spray" transform="rotate(270 120 120)"/>
+    <use href="#centre-rosette"/>
+  </g>
+</svg>
