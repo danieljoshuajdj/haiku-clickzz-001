@@ -3460,12 +3460,6 @@ button {
   color: var(--ivory);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .gallery__track {
-    scroll-behavior: auto;
-  }
-}
-
 .gallery__item {
   --sheet-bg: linear-gradient(160deg, #c8d6ea 0%, #97aed6 55%, #87a0c7 100%);
   --sheet-shadow: rgba(70, 92, 130, 0.5);
@@ -5396,60 +5390,6 @@ button {
 
 .float-soft {
   animation: float-soft 8s ease-in-out infinite alternate;
-}
-
-/* ==========================================================================
-   Reduced motion
-   ========================================================================== */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-delay: 0ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    transition-delay: 0ms !important;
-  }
-
-  .js .reveal,
-  .js .hero .rise {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  /* Reduced-motion visitors never play the intro video; keep the hero
-     fully present even if the pending state was already applied. */
-  .js .hero.is-intro-pending {
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-
-  .frame-line {
-    stroke-dashoffset: 0 !important;
-  }
-
-  .js .hero .corner {
-    opacity: 1 !important;
-  }
-
-  .gold-ink,
-  .gold-ink--shimmer {
-    animation: none !important;
-    background-position: 50% 50% !important;
-    filter: none;
-  }
-
-  .ambient__blob,
-  .pearl,
-  .scroll-cue__orb,
-  .sparkle {
-    animation: none !important;
-  }
 }
 
 /* ==========================================================================
@@ -7430,12 +7370,20 @@ html:not(.js) .section-head {
   'use strict';
 
   var docEl = document.documentElement;
-  var reduceQuery = window.matchMedia
-    ? window.matchMedia('(prefers-reduced-motion: reduce)')
-    : { matches: false };
-  var prefersReduced = function () {
-    return Boolean(reduceQuery.matches);
-  };
+
+  /* Instant positioning that never throws on older mobile engines:
+     where the options-object form (or behavior:'instant') is rejected,
+     fall back to the numeric form instead of aborting setup. */
+  function jumpScrollTo(x, y) {
+    try {
+      window.scrollTo({ top: y, left: x, behavior: 'instant' });
+    } catch (err) {
+      window.scrollTo(x, y);
+    }
+  }
+
+  /* Smooth scrolling only where the engine actually supports it. */
+  var smoothScrollBehavior = 'scrollBehavior' in docEl.style ? 'smooth' : 'auto';
   var $ = function (selector, root) {
     return (root || document).querySelector(selector);
   };
@@ -7529,8 +7477,9 @@ html:not(.js) .section-head {
      crossfade begins: the video fades out while the hero section fades
      in. Both sides use the same --intro-crossfade duration/easing token
      and are started in the same frame, so the two fades stay in sync.
-     Any failure (no video support, blocked playback, reduced motion)
-     falls back to the plain veil fade — the guest is never trapped.
+     This runs identically on every device and browser. Any failure
+     (no video support, blocked playback) falls back to the plain veil
+     fade — the guest is never trapped.
      ---------------------------------------------------------------------- */
   var veil = $('#veil');
   var site = $('#site');
@@ -7590,11 +7539,11 @@ html:not(.js) .section-head {
       if (hashTarget) {
         var pad = parseFloat(window.getComputedStyle(docEl).scrollPaddingTop) || 0;
         var hopTop = Math.max(0, hashTarget.getBoundingClientRect().top + (window.pageYOffset || 0) - pad);
-        window.scrollTo({ top: hopTop, left: 0, behavior: 'instant' });
+        jumpScrollTo(0, hopTop);
       } else {
         /* No deep link: the hero — with all its details — is shown at
            the very top of the page. */
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        jumpScrollTo(0, 0);
       }
       var content = $('#content');
       if (content) content.focus({ preventScroll: true });
@@ -7618,15 +7567,11 @@ html:not(.js) .section-head {
     makeHeroReady();
     veil.classList.add('is-leaving');
 
-    var finish = function () {
-      finishReveal(userInitiated);
-    };
-
-    if (prefersReduced()) {
-      finish();
-    } else {
-      veilTimers.push(window.setTimeout(finish, 680));
-    }
+    veilTimers.push(
+      window.setTimeout(function () {
+        finishReveal(userInitiated);
+      }, 680)
+    );
   }
 
   function clearIntroTimers() {
@@ -7693,9 +7638,9 @@ html:not(.js) .section-head {
   function startIntro() {
     if (!veilOpen || introState !== 'idle') return;
 
-    /* Reduced motion, or a browser without a playable MP4: keep the
-       original veil fade straight into the hero. */
-    if (prefersReduced() || !introAvailable()) {
+    /* A browser without a playable MP4: keep the original veil fade
+       straight into the hero. */
+    if (!introAvailable()) {
       hideVeil(true);
       return;
     }
@@ -7825,12 +7770,11 @@ html:not(.js) .section-head {
        the top now — invisible under the locked veil. Deep links still
        jump to their section in finishReveal. */
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    jumpScrollTo(0, 0);
 
     /* Park the hero invisible (behind the veil) until the intro-video
-       crossfade reveals it; reduced-motion guests skip the video and
-       never get the parked state. */
-    if (hero && !prefersReduced() && introAvailable()) {
+       crossfade reveals it. */
+    if (hero && introAvailable()) {
       hero.classList.add('is-intro-pending');
     }
 
@@ -7864,9 +7808,6 @@ html:not(.js) .section-head {
     });
   }
 
-  /* Reduced-motion changes leave the opening cover sealed; it still
-     requires an explicit click on Open Invitation. */
-
   /* ----------------------------------------------------------------------
      Reveal on scroll
      ---------------------------------------------------------------------- */
@@ -7884,7 +7825,7 @@ html:not(.js) .section-head {
   }
 
   function initReveal() {
-    if (!('IntersectionObserver' in window) || prefersReduced()) {
+    if (!('IntersectionObserver' in window)) {
       revealAll();
       return;
     }
@@ -7919,13 +7860,6 @@ html:not(.js) .section-head {
 
   if (topbar) topbar.inert = true;
 
-  function resetParallax() {
-    if (damask) damask.style.backgroundPosition = '';
-    parallaxEls.forEach(function (el) {
-      el.style.setProperty('--plx', '0px');
-    });
-  }
-
   function updateScrollUI() {
     var y = window.scrollY || window.pageYOffset || 0;
     var vh = window.innerHeight || docEl.clientHeight || 0;
@@ -7945,17 +7879,15 @@ html:not(.js) .section-head {
       }
     }
 
-    if (!prefersReduced()) {
-      if (damask) damask.style.backgroundPosition = '0 ' + Math.round(y * 0.07) + 'px';
+    if (damask) damask.style.backgroundPosition = '0 ' + Math.round(y * 0.07) + 'px';
 
-      parallaxEls.forEach(function (el) {
-        var rect = el.getBoundingClientRect();
-        if (rect.bottom < -200 || rect.top > vh + 200) return;
-        var depth = Number(el.getAttribute('data-parallax')) || 0;
-        var offset = (vh / 2 - (rect.top + rect.height / 2)) / vh;
-        el.style.setProperty('--plx', (offset * depth * 2.2).toFixed(1) + 'px');
-      });
-    }
+    parallaxEls.forEach(function (el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.bottom < -200 || rect.top > vh + 200) return;
+      var depth = Number(el.getAttribute('data-parallax')) || 0;
+      var offset = (vh / 2 - (rect.top + rect.height / 2)) / vh;
+      el.style.setProperty('--plx', (offset * depth * 2.2).toFixed(1) + 'px');
+    });
   }
 
   function requestScrollUpdate() {
@@ -7969,17 +7901,6 @@ html:not(.js) .section-head {
 
   window.addEventListener('scroll', requestScrollUpdate, { passive: true });
   window.addEventListener('resize', requestScrollUpdate);
-
-  if (reduceQuery.addEventListener) {
-    reduceQuery.addEventListener('change', function (event) {
-      if (event.matches) {
-        revealAll();
-        resetParallax();
-      } else {
-        requestScrollUpdate();
-      }
-    });
-  }
 
   /* The mobile menu was removed with the nav-bar icons; the bar
      now carries Haiku Clickzz branding only. */
@@ -8213,7 +8134,7 @@ html:not(.js) .section-head {
      ---------------------------------------------------------------------- */
   if (toTop) {
     toTop.addEventListener('click', function () {
-      window.scrollTo({ top: 0, left: 0, behavior: prefersReduced() ? 'auto' : 'smooth' });
+      window.scrollTo({ top: 0, left: 0, behavior: smoothScrollBehavior });
       if (hero) {
         if (!hero.hasAttribute('tabindex')) hero.setAttribute('tabindex', '-1');
         hero.focus({ preventScroll: true });
@@ -8321,7 +8242,7 @@ html:not(.js) .section-head {
 
     if (galleryTrack && galleryItems.length > 1) {
       var galleryIndex = 0;
-      var galleryPlaying = !prefersReduced();
+      var galleryPlaying = true;
       var galleryHold = false;
       var galleryScrollRaf = 0;
       var galleryDotsList = [];
@@ -8356,7 +8277,7 @@ html:not(.js) .section-head {
         var left = item.offsetLeft - (galleryTrack.clientWidth - item.clientWidth) / 2;
         galleryTrack.scrollTo({
           left: Math.max(0, left),
-          behavior: prefersReduced() ? 'auto' : 'smooth',
+          behavior: smoothScrollBehavior,
         });
         setGalleryActive(next);
       };
