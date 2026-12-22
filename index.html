@@ -133,6 +133,10 @@
   --radius-paper: 1rem;
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-draw: cubic-bezier(0.45, 0, 0.2, 1);
+
+  /* Duration of the synced intro-video → hero crossfade. The script reads
+     this same token, so both fades always start and end together. */
+  --intro-crossfade: 1200ms;
 }
 
 /* ==========================================================================
@@ -1078,6 +1082,116 @@ button {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* ==========================================================================
+   Intro video — plays when "Open Invitation" is clicked, then crossfades
+   into the hero. The fade-out below and the hero fade-in (.is-revealing)
+   share the --intro-crossfade token and easing, so they stay in sync.
+   ========================================================================== */
+.intro {
+  display: none;
+}
+
+.js .intro:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: block;
+  overflow: hidden;
+  background-color: #f6ecd9;
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+
+.js .intro.is-showing {
+  opacity: 1;
+}
+
+.js .intro.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--intro-crossfade, 1200ms) ease-in-out;
+}
+
+.intro__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #f6ecd9;
+  object-fit: cover;
+}
+
+/* The stationery clip is portrait: fill portrait screens edge to edge,
+   but letterbox it on landscape screens so the dove, cross and florals
+   are never cropped away. */
+@media (orientation: landscape) {
+  .intro__video {
+    object-fit: contain;
+  }
+}
+
+.intro__skip {
+  position: absolute;
+  bottom: max(1.35rem, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.35rem;
+  border: 1px solid rgba(214, 183, 122, 0.8);
+  border-radius: 999px;
+  background-color: rgba(248, 236, 214, 0.88);
+  box-shadow: 0 14px 28px -18px rgba(82, 52, 76, 0.65);
+  color: var(--rose-ink);
+  font-family: var(--font-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+  transition:
+    transform 0.22s ease,
+    background-color 0.25s ease,
+    color 0.25s ease;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.intro__skip .icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--gold-text);
+  transition: transform 0.25s ease;
+}
+
+.intro__skip:hover,
+.intro__skip:focus-visible {
+  background-color: var(--mulberry);
+  color: var(--ivory);
+}
+
+.intro__skip:hover .icon,
+.intro__skip:focus-visible .icon {
+  color: var(--gold-light);
+  transform: translateX(3px);
+}
+
+/* While the intro plays the hero waits unseen; at the crossfade it fades
+   in over exactly the same duration the video fades out. */
+.js .hero.is-intro-pending {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.js .hero.is-revealing {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--intro-crossfade, 1200ms) ease-in-out;
 }
 
 /* ==========================================================================
@@ -5308,6 +5422,13 @@ button {
     transform: none !important;
   }
 
+  /* Reduced-motion visitors never play the intro video; keep the hero
+     fully present even if the pending state was already applied. */
+  .js .hero.is-intro-pending {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
   .frame-line {
     stroke-dashoffset: 0 !important;
   }
@@ -5353,6 +5474,7 @@ button {
 
   .ambient,
   .veil,
+  .intro,
   .topbar,
   .mobile-menu,
   .to-top,
@@ -5395,6 +5517,11 @@ button {
   .js .hero .rise {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .js .hero.is-intro-pending {
+    opacity: 1 !important;
+    visibility: visible !important;
   }
 
   .js .hero .corner {
@@ -6504,6 +6631,18 @@ html:not(.js) .section-head {
     </div>
   </div>
 
+  <!-- Intro video — plays when "Open Invitation" is clicked, then fades
+       away as the hero section fades in (synced crossfade) -->
+  <div class="intro" id="intro" hidden>
+    <video class="intro__video" id="intro-video" poster="assets/intro-poster.webp" preload="auto" playsinline tabindex="-1" aria-hidden="true">
+      <source src="assets/intro-video.mp4" type="video/mp4">
+    </video>
+    <button class="intro__skip" id="intro-skip" type="button">
+      <span>Skip Intro</span>
+      <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+    </button>
+  </div>
+
   <div class="site" id="site">
     <!-- Floating branding bar (Haiku Clickzz only) -->
     <header class="topbar" id="topbar">
@@ -7383,7 +7522,15 @@ html:not(.js) .section-head {
   }
 
   /* ----------------------------------------------------------------------
-     Opening veil
+     Opening veil & intro video
+
+     Flow: "Open Invitation" crossfades the veil into the stationery intro
+     video. The video plays, and during its final moments the synced
+     crossfade begins: the video fades out while the hero section fades
+     in. Both sides use the same --intro-crossfade duration/easing token
+     and are started in the same frame, so the two fades stay in sync.
+     Any failure (no video support, blocked playback, reduced motion)
+     falls back to the plain veil fade — the guest is never trapped.
      ---------------------------------------------------------------------- */
   var veil = $('#veil');
   var site = $('#site');
@@ -7391,6 +7538,32 @@ html:not(.js) .section-head {
   var skipLink = $('.skip-link');
   var veilOpen = false;
   var veilTimers = [];
+
+  var intro = $('#intro');
+  var introVideo = intro ? intro.querySelector('video') : null;
+  var introSkip = $('#intro-skip');
+  var enterBtn = $('#veil-enter');
+
+  /* Single source of truth for the synced crossfade duration; mirrors the
+     --intro-crossfade token used by both CSS transitions. */
+  var crossfadeMs = (function () {
+    var raw = window.getComputedStyle(docEl).getPropertyValue('--intro-crossfade');
+    var ms = parseFloat(raw);
+    return isFinite(ms) && ms > 0 ? ms : 1200;
+  })();
+
+  var introState = 'idle'; /* idle | playing | crossfading | done */
+  var introTimers = [];
+  var introRaf = 0;
+
+  function introAvailable() {
+    return Boolean(
+      intro &&
+      introVideo &&
+      typeof introVideo.canPlayType === 'function' &&
+      introVideo.canPlayType('video/mp4') !== ''
+    );
+  }
 
   function makeHeroReady() {
     if (hero) hero.classList.add('is-ready');
@@ -7401,32 +7574,52 @@ html:not(.js) .section-head {
     if (skipLink) skipLink.inert = state;
   }
 
+  /* Shared hand-off once the cover/intro has fully given way to the site. */
+  function finishReveal(userInitiated) {
+    veilOpen = false;
+    if (hero) hero.classList.remove('is-intro-pending');
+    if (veil) {
+      veil.hidden = true;
+      veil.classList.remove('is-leaving');
+    }
+    setSiteInert(false);
+    unlockScroll('veil');
+    if (userInitiated) {
+      var hash = window.location.hash;
+      var hashTarget = hash && hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+      if (hashTarget) {
+        var pad = parseFloat(window.getComputedStyle(docEl).scrollPaddingTop) || 0;
+        var hopTop = Math.max(0, hashTarget.getBoundingClientRect().top + (window.pageYOffset || 0) - pad);
+        window.scrollTo({ top: hopTop, left: 0, behavior: 'instant' });
+      } else {
+        /* No deep link: the hero — with all its details — is shown at
+           the very top of the page. */
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+      var content = $('#content');
+      if (content) content.focus({ preventScroll: true });
+    }
+    updateScrollUI();
+  }
+
   function hideVeil(userInitiated) {
     if (!veil || !veilOpen) return;
+    if (introState === 'playing' || introState === 'crossfading') return;
     veilOpen = false;
     veilTimers.forEach(window.clearTimeout);
     veilTimers = [];
 
+    /* If the hero was parked invisible for the intro, reveal it now so the
+       plain veil fade still ends on a fully visible hero. */
+    if (hero && hero.classList.contains('is-intro-pending')) {
+      hero.classList.remove('is-intro-pending');
+      hero.classList.add('is-revealing');
+    }
     makeHeroReady();
     veil.classList.add('is-leaving');
 
     var finish = function () {
-      veil.hidden = true;
-      veil.classList.remove('is-leaving');
-      setSiteInert(false);
-      unlockScroll('veil');
-      if (userInitiated) {
-        var hash = window.location.hash;
-        var hashTarget = hash && hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
-        if (hashTarget) {
-          var pad = parseFloat(window.getComputedStyle(docEl).scrollPaddingTop) || 0;
-          var hopTop = Math.max(0, hashTarget.getBoundingClientRect().top + (window.pageYOffset || 0) - pad);
-          window.scrollTo({ top: hopTop, left: 0, behavior: 'instant' });
-        }
-        var content = $('#content');
-        if (content) content.focus({ preventScroll: true });
-      }
-      updateScrollUI();
+      finishReveal(userInitiated);
     };
 
     if (prefersReduced()) {
@@ -7436,6 +7629,182 @@ html:not(.js) .section-head {
     }
   }
 
+  function clearIntroTimers() {
+    introTimers.forEach(window.clearTimeout);
+    introTimers = [];
+    if (introRaf) window.cancelAnimationFrame(introRaf);
+    introRaf = 0;
+  }
+
+  /* Start of the synced crossfade: hero fades in as the video fades out.
+     Triggered when the remaining video time reaches the crossfade
+     duration, so the video ends exactly as its fade completes. */
+  function beginCrossfade() {
+    if (introState !== 'playing') return;
+    introState = 'crossfading';
+    if (introRaf) window.cancelAnimationFrame(introRaf);
+    introRaf = 0;
+
+    if (hero) {
+      hero.classList.remove('is-intro-pending');
+      hero.classList.add('is-revealing');
+    }
+    makeHeroReady();
+    if (intro) intro.classList.add('is-leaving');
+
+    introTimers.push(window.setTimeout(finishIntro, crossfadeMs + 80));
+  }
+
+  function finishIntro() {
+    if (introState === 'done') return;
+    introState = 'done';
+    clearIntroTimers();
+    if (introVideo) introVideo.pause();
+    if (intro) {
+      intro.hidden = true;
+      intro.classList.remove('is-showing', 'is-leaving');
+    }
+    finishReveal(true);
+  }
+
+  function skipIntro() {
+    if (introState !== 'playing') return;
+    if (introVideo) introVideo.pause();
+    beginCrossfade();
+  }
+
+  function monitorIntro() {
+    if (introState !== 'playing') return;
+    var remainingMs = NaN;
+    if (introVideo && isFinite(introVideo.duration) && introVideo.duration > 0) {
+      remainingMs = (introVideo.duration - introVideo.currentTime) * 1000;
+    }
+    if (isFinite(remainingMs) && remainingMs <= crossfadeMs) {
+      beginCrossfade();
+      return;
+    }
+    if (introVideo && introVideo.ended) {
+      beginCrossfade();
+      return;
+    }
+    introRaf = window.requestAnimationFrame(monitorIntro);
+  }
+
+  function startIntro() {
+    if (!veilOpen || introState !== 'idle') return;
+
+    /* Reduced motion, or a browser without a playable MP4: keep the
+       original veil fade straight into the hero. */
+    if (prefersReduced() || !introAvailable()) {
+      hideVeil(true);
+      return;
+    }
+
+    introState = 'playing';
+    if (enterBtn) enterBtn.disabled = true;
+
+    /* The veil gives way beneath the video as the video fades in. */
+    veil.classList.add('is-leaving');
+    introTimers.push(
+      window.setTimeout(function () {
+        veil.hidden = true;
+        veil.classList.remove('is-leaving');
+      }, 700)
+    );
+
+    intro.hidden = false;
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        intro.classList.add('is-showing');
+      });
+    });
+
+    if (introSkip) {
+      introTimers.push(
+        window.setTimeout(function () {
+          if (introState === 'playing') introSkip.focus({ preventScroll: true });
+        }, 140)
+      );
+    }
+
+    try {
+      introVideo.currentTime = 0;
+    } catch (err) {
+      /* Metadata may not be ready yet; playback below still starts it. */
+    }
+
+    var playPromise = null;
+    try {
+      playPromise = introVideo.play();
+    } catch (err) {
+      playPromise = null;
+    }
+
+    var retryMuted = function () {
+      if (introState !== 'playing') return;
+      introVideo.muted = true;
+      var retry = null;
+      try {
+        retry = introVideo.play();
+      } catch (err) {
+        retry = null;
+      }
+      if (retry && typeof retry.catch === 'function') {
+        retry.catch(function () {
+          beginCrossfade();
+        });
+      } else if (!retry && introVideo.paused) {
+        beginCrossfade();
+      }
+    };
+
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(retryMuted);
+    } else if (!playPromise) {
+      /* Older engines return no promise from play(); if nothing is
+         actually rolling shortly after, retry muted. */
+      introTimers.push(
+        window.setTimeout(function () {
+          if (introState === 'playing' && introVideo.paused && introVideo.currentTime === 0) {
+            retryMuted();
+          }
+        }, 600)
+      );
+    }
+
+    introRaf = window.requestAnimationFrame(monitorIntro);
+
+    /* Watchdog: whatever happens to the clip, the guest always lands
+       on the hero within a few seconds. */
+    introTimers.push(
+      window.setTimeout(function () {
+        if (introState === 'playing') beginCrossfade();
+      }, 9000)
+    );
+  }
+
+  if (introVideo) {
+    introVideo.addEventListener('ended', function () {
+      if (introState === 'playing') beginCrossfade();
+    });
+    introVideo.addEventListener('error', function () {
+      if (introState === 'playing') beginCrossfade();
+    });
+    var introSource = introVideo.querySelector('source');
+    if (introSource) {
+      introSource.addEventListener('error', function () {
+        if (introState === 'playing') beginCrossfade();
+      });
+    }
+  }
+
+  if (introSkip) {
+    introSkip.addEventListener('click', function (event) {
+      event.preventDefault();
+      skipIntro();
+    });
+  }
+
   function initVeil() {
     if (!veil) {
       makeHeroReady();
@@ -7443,18 +7812,31 @@ html:not(.js) .section-head {
     }
 
     /* The opening cover shows on every load — including refreshes and
-       deep links. If the URL carries a fragment, hideVeil jumps to that
-       section once the cover is opened. */
+       deep links. If the URL carries a fragment, the finish step jumps
+       to that section once the cover is opened. */
     veil.hidden = false;
     veilOpen = true;
     setSiteInert(true);
     lockScroll('veil');
 
-    var enterBtn = $('#veil-enter');
+    /* Always start at the very top: stop the browser restoring the
+       pre-refresh scroll position behind the veil (which would land the
+       guest on a section below the hero after the intro), and jump to
+       the top now — invisible under the locked veil. Deep links still
+       jump to their section in finishReveal. */
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+    /* Park the hero invisible (behind the veil) until the intro-video
+       crossfade reveals it; reduced-motion guests skip the video and
+       never get the parked state. */
+    if (hero && !prefersReduced() && introAvailable()) {
+      hero.classList.add('is-intro-pending');
+    }
 
     veilTimers.push(
       window.setTimeout(function () {
-        if (veilOpen && enterBtn) {
+        if (veilOpen && introState === 'idle' && enterBtn) {
           enterBtn.focus({ preventScroll: true });
         }
       }, 90)
@@ -7463,15 +7845,21 @@ html:not(.js) .section-head {
     if (enterBtn) {
       enterBtn.addEventListener('click', function (event) {
         event.preventDefault();
-        hideVeil(true);
+        startIntro();
       });
     }
 
     document.addEventListener('keydown', function (event) {
       if (!veilOpen) return;
+      if (event.key === 'Escape' && introState === 'playing') {
+        event.preventDefault();
+        skipIntro();
+        return;
+      }
       if (event.key === 'Tab') {
         event.preventDefault();
-        if (enterBtn) enterBtn.focus({ preventScroll: true });
+        var trapTarget = introState === 'playing' ? introSkip : enterBtn;
+        if (trapTarget) trapTarget.focus({ preventScroll: true });
       }
     });
   }
