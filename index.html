@@ -6572,9 +6572,14 @@ html:not(.js) .section-head {
   </div>
 
   <!-- Intro video — plays when "Open Invitation" is clicked, then fades
-       away as the hero section fades in (synced crossfade) -->
+       away as the hero section fades in (synced crossfade). The video is
+       muted: the soundtrack guests hear is the music below, started by
+       the same click and looping gently while they browse. -->
+  <audio id="intro-music" preload="auto" loop>
+    <source src="assets/intro-music.mp3" type="audio/mpeg">
+  </audio>
   <div class="intro" id="intro" hidden>
-    <video class="intro__video" id="intro-video" poster="assets/intro-poster.webp" preload="auto" playsinline tabindex="-1" aria-hidden="true">
+    <video class="intro__video" id="intro-video" poster="assets/intro-poster.webp" preload="auto" playsinline muted tabindex="-1" aria-hidden="true">
       <source src="assets/intro-video.mp4" type="video/mp4">
     </video>
     <button class="intro__skip" id="intro-skip" type="button">
@@ -7493,6 +7498,53 @@ html:not(.js) .section-head {
   var introSkip = $('#intro-skip');
   var enterBtn = $('#veil-enter');
 
+  /* Soundtrack started by the same Open Invitation click; the intro
+     video itself stays muted so the song is the only audio guests hear. */
+  var introMusic = $('#intro-music');
+  var musicStarted = false;
+  var MUSIC_VOLUME = 0.75;
+
+  function startMusic() {
+    if (!introMusic || musicStarted) return;
+    musicStarted = true;
+    try {
+      introMusic.volume = MUSIC_VOLUME;
+      introMusic.currentTime = 0;
+    } catch (err) {
+      /* Metadata may not be ready yet; playback below still starts it. */
+    }
+    var playPromise = null;
+    try {
+      playPromise = introMusic.play();
+    } catch (err) {
+      playPromise = null;
+    }
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(function () {
+        /* The browser refused playback; the invitation continues silently. */
+      });
+    }
+  }
+
+  /* Keep the music with the guest: pause while the tab/app is hidden,
+     resume when they come back. */
+  document.addEventListener('visibilitychange', function () {
+    if (!introMusic || !musicStarted) return;
+    if (document.hidden) {
+      introMusic.pause();
+    } else {
+      var resumePromise = null;
+      try {
+        resumePromise = introMusic.play();
+      } catch (err) {
+        resumePromise = null;
+      }
+      if (resumePromise && typeof resumePromise.catch === 'function') {
+        resumePromise.catch(function () {});
+      }
+    }
+  });
+
   /* Single source of truth for the synced crossfade duration; mirrors the
      --intro-crossfade token used by both CSS transitions. */
   var crossfadeMs = (function () {
@@ -7638,12 +7690,17 @@ html:not(.js) .section-head {
   function startIntro() {
     if (!veilOpen || introState !== 'idle') return;
 
+    /* The click itself starts the music — on every path below, including
+       the plain veil-fade fallback when no video can play. */
+    startMusic();
+
     /* A browser without a playable MP4: keep the original veil fade
        straight into the hero. */
     if (!introAvailable()) {
       hideVeil(true);
       return;
     }
+    introVideo.muted = true;
 
     introState = 'playing';
     if (enterBtn) enterBtn.disabled = true;
